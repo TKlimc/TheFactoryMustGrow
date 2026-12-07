@@ -1,0 +1,27 @@
+{
+  description = "TheFactoryMustGrow - System-Tools (Python/venv wird separat in VS Code verwaltet)";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+
+  outputs = { self, nixpkgs }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+    in
+    {
+      devShells.${system}.default = pkgs.mkShell {
+        packages = with pkgs; [
+          podman
+          podman-compose
+          postgresql # nur Client-Tools (psql) zum lokalen Pruefen der Datenbank
+          python3    # fuer `python3 -m venv .venv`, Pakete selbst kommen per pip/venv
+        ];
+
+        shellHook = ''
+          echo "TheFactoryMustGrow: System-Tools bereit (podman-compose, psql). Python-Venv separat per 'python3 -m venv .venv' anlegen."
+        '';
+      };
+    };
+}

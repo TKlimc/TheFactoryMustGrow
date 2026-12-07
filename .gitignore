@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Nix
+result
+result-*
+
+# Docker/Podman
+*.log
+
+# Editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
