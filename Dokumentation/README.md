@@ -10,6 +10,7 @@ Zusammenfassung, Diagramme und die Entwicklung der Fabrik über die Zeit.
 
 ## Geschäfts-Roadmap (Übersicht)
 
+0. **Gründung** — Projekt-/Firmensetup, noch kein Geschäftsbetrieb
 1. **Grundlinie** — Input-Lager → Waschmaschine → Trocknungslager → Sortiermaschine → Output-Lager, nur Einkauf
 2. **Sortenvielfalt** — mehrere Steinarten statt nur einer, Sortiermaschine sortiert jetzt nach Typ und Farbe
 3. **Kundenaufträge & Chargentrennung** — Kundenaufträge neben Einkauf, keine Vermischung der Chargen
