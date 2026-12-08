@@ -9,6 +9,7 @@ result-*
 
 # Docker/Podman
 *.log
+.env
 
 # Editors
 .vscode/
