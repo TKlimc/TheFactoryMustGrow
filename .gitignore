@@ -17,3 +17,6 @@ result-*
 
 # OS
 .DS_Store
+
+# draw.io backups
+*.bkp
