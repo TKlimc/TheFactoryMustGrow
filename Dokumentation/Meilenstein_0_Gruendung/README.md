@@ -15,16 +15,19 @@ Entfällt größtenteils für diesen Meilenstein — es gibt noch keinen Prozess
 
 ## Stand
 
-In Arbeit. Bisher erledigt:
+Abgeschlossen. Erledigt:
 - Projektstruktur (funktionale Ordner + README-Platzhalter) angelegt
 - `flake.nix` (System-Tools: podman, podman-compose, psql-Client) angelegt — Python läuft separat über `.venv`/VS Code
 - Git-Repo initialisiert, GitHub-Repo `TKlimc/TheFactoryMustGrow` (öffentlich) angelegt
 - Branch-Workflow etabliert: `main` + ein Branch pro Meilenstein, Merge via Pull Request, Branches bleiben nach Merge erhalten
 - Branch `meilenstein-0-gruendung` gepusht, PR #1 offen: https://github.com/TKlimc/TheFactoryMustGrow/pull/1
 - `docker-compose.yml`-Grundgerüst mit Postgres-Service angelegt (`.env.example` für Zugangsdaten), per `podman-compose up -d` getestet und via `psql` verbunden — läuft über Podman, daher einmalig lokale `~/.config/containers/policy.json` (insecureAcceptAnything) angelegt, nicht Teil des Repos
-- Weitere Container (OpenPLC, Mosquitto) folgen erst in späteren Phasen (3 bzw. 5), aktuell nur Postgres
+- Postgres-Daten per Bind-Mount in `Datenbank/data/` (gitignored) statt Named Volume — Daten liegen sichtbar im Projektordner
+- ROS2-Container (`Simulation/Dockerfile`) + VS Code Devcontainer für die Simulation vorbereitet
+- Erster Entwurf des ER-Diagramms (`Entity-Relationship-Diagramm.drawio`) als Grundlage für das Schema in Meilenstein 1
+- Weitere Container (OpenPLC, Mosquitto) folgen erst in späteren Phasen (3 bzw. 5)
 
-### Nächste Schritte
-1. PR #1 review/mergen
-2. Danach Branch `meilenstein-1-grundlinie` von `main` abzweigen und mit Phase 1 (Datenbank-Schema: Stationen, Teile, Aufträge, Ereignishistorie, Kostensätze) starten — siehe Plan in `Dokumentation/README.md` / ursprüngliche Planungssession
-3. Hinweis zu SSH: `id_ed25519` ist aktuell als Deploy-Key für ein anderes Repo registriert, deshalb läuft der GitHub-Remote über HTTPS statt SSH — ggf. später klären, falls SSH gewünscht ist
+### Übergabe an Meilenstein 1
+- Branch `meilenstein-1-grundlinie` von `main` abzweigen und mit Phase 1 (Datenbank-Schema) starten
+- ER-Diagramm überarbeiten (Tippfehler, fehlende Namensspalten, Stationen/Kostensätze, Bestand vs. Transaktionen) und in `Datenbank/schema/` als SQL umsetzen
+- Offen: `id_ed25519` ist als Deploy-Key für ein anderes Repo registriert, deshalb läuft der GitHub-Remote über HTTPS statt SSH — ggf. später klären
