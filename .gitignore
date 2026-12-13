@@ -10,6 +10,7 @@ result-*
 # Docker/Podman
 *.log
 .env
+Datenbank/data/
 
 # Editors
 .vscode/
