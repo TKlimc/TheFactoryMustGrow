@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:16
+    container_name: factorymustgrow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-factory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-factory}
+      POSTGRES_DB: ${POSTGRES_DB:-factorymustgrow}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./Datenbank/data:/var/lib/postgresql/data:Z
+
+  ros2:
+    build:
+      context: ./Simulation
+    container_name: factorymustgrow-ros2
+    # host statt bridge: einfachere DDS-Discovery (UDP-Multicast) und
+    # direkter Zugriff auf Postgres/X11 des Hosts ohne Port-Mapping
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - ./Simulation:/workspace
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    stdin_open: true
+    tty: true
