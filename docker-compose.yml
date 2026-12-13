@@ -11,7 +11,7 @@ services:
       - "5432:5432"
     volumes:
       - ./Datenbank/data:/var/lib/postgresql/data:Z
-
+      - ./Datenbank/schema:/docker-entrypoint-initdb.d:ro,Z
   ros2:
     build:
       context: ./Simulation
