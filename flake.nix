@@ -15,12 +15,13 @@
         packages = with pkgs; [
           podman
           podman-compose
+          just       # Befehlsläufer, Rezepte siehe ./justfile
           postgresql # nur Client-Tools (psql) zum lokalen Pruefen der Datenbank
           python3    # fuer `python3 -m venv .venv`, Pakete selbst kommen per pip/venv
         ];
 
         shellHook = ''
-          echo "TheFactoryMustGrow: System-Tools bereit (podman-compose, psql). Python-Venv separat per 'python3 -m venv .venv' anlegen."
+          echo "TheFactoryMustGrow: System-Tools bereit (podman-compose, psql, just). Befehle: 'just'. Python-Venv separat per 'python3 -m venv .venv' anlegen."
         '';
       };
     };
