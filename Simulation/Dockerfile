@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-rqt \
     ros-jazzy-rqt-common-plugins \
     python3-colcon-common-extensions \
+    python3-psycopg2 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace

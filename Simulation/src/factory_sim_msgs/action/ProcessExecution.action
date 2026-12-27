@@ -1,0 +1,10 @@
+# Goal: einen Prozess (Waschen/Trocknen/Sortieren) auf einem Batch starten
+int32 batch_id
+string process_name
+---
+# Result: Endzustand, wenn der Prozess fertig oder abgebrochen ist
+string status           # 'done' oder 'aborted', siehe t_process_execution.Status
+string reason           # nur bei 'aborted' gefüllt, siehe t_process_execution.Abort_reason
+---
+# Feedback: Fortschritt während der simulierten Dauer
+float32 progress        # 0.0 - 1.0

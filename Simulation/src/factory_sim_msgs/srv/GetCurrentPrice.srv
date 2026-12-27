@@ -1,0 +1,5 @@
+# Request: welcher simulierte Marktpreis?
+string kind       # 'kauf' oder 'verkauf'
+---
+# Response: aktueller Preis
+float64 price

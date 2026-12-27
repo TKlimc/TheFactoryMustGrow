@@ -29,6 +29,14 @@ db-load:
       -f Datenbank/schema/001_init.sql \
       -f Datenbank/schema/002_stammdaten.sql
 
+# Testdurchlauf (ein kompletter Batch) in die laufende DB laden
+test-load:
+    psql {{db_url}} -v ON_ERROR_STOP=1 -f Datenbank/testdaten/001_testlauf.sql
+
+# Negativ-Tests: prüft, dass die Constraints greifen (nach "FAIL" in der Ausgabe suchen)
+test-constraints:
+    psql {{db_url}} -f Datenbank/testdaten/002_constraint_tests.sql
+
 # SQL-Konsole öffnen
 db:
     psql {{db_url}}

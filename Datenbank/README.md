@@ -5,7 +5,19 @@ Zentrale Historie und Datenhaltung der Fabrik: Stationen, Teile/Chargen, Aufträ
 ## Inhalt
 
 - `schema/` — SQL-Migrationen/Schema-Definitionen
-- SQL-Logger-Node (später, Phase 2) — abonniert `Simulation`-Events und schreibt sie ins Schema
+- SQL-Logger-Node (`Simulation/src/factory_sql_logger`) — Brücke zwischen Postgres und ROS
+
+## Einkauf auslösen
+
+Der Einkauf wird in SQL ausgelöst, nicht in ROS (siehe `Simulation/README.md`, Abschnitt "Wer löst was aus?"):
+
+```sql
+NOTIFY einkauf, '{"weight_g": 5000, "supplier": "Resteverwertung GmbH"}';
+```
+
+Der Logger-Node hört per `LISTEN einkauf`, fragt bei Eingang den ROS-Service `price_service` nach dem
+aktuellen Preis und schreibt danach `t_purchase` + `t_batch` + die Einkaufs-Buchung in `t_inventory_transaction`.
+Spätere Auslöser (Auto-Kauf-Skript nach Lagerbestand/Preis, oder eine GUI) nutzen denselben Kanal.
 
 ## Kostensätze
 
@@ -13,4 +25,7 @@ Umsatz- und Kostenparameter (Umsatz pro Steinart, Lohn, Strom, Material, Miete, 
 
 ## Stand
 
-Phase 1 — Schema-Entwurf für Meilenstein 1 (siehe `schema/`).
+- Schema + Stammdaten für Meilenstein 1 stehen (siehe `schema/`), inkl. `Abort_reason` für fehlgeschlagene Prozessausführungen
+- Testdurchlauf und Constraint-Tests grün (siehe `Datenbank/testdaten/`)
+- Einkauf-Pfad Ende-zu-Ende getestet: `NOTIFY einkauf` → `purchase_logger` (ROS) fragt `price_service` ab → schreibt `t_purchase`/`t_batch`/Buchung
+- Offen: Prozesskette (Waschen/Trocknen/Sortieren) schreibt `t_process_execution` noch nicht automatisch — der Logger deckt bisher nur den Einkauf ab

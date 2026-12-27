@@ -65,8 +65,11 @@ CREATE TABLE t_process_execution(
     End_date TIMESTAMPTZ CHECK (End_date >= Start_date),
     Status VARCHAR(20) NOT NULL DEFAULT 'running'
         CHECK (Status IN ('running', 'done', 'aborted')),
+    Abort_reason VARCHAR(100),   -- z.B. 'Anlagenausfall' oder 'Manueller Abbruch', nur bei Status='aborted'
     -- laufend <=> noch kein Ende
-    CHECK ((Status = 'running') = (End_date IS NULL))
+    CHECK ((Status = 'running') = (End_date IS NULL)),
+    -- Grund nur bei Abbruch sinnvoll
+    CHECK (Abort_reason IS NULL OR Status = 'aborted')
 );
 
 -- ===== Ebene 4 =====

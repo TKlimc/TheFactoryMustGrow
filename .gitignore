@@ -12,6 +12,11 @@ result-*
 .env
 Datenbank/data/
 
+# ROS2 / colcon Build-Artefakte
+Simulation/build/
+Simulation/install/
+Simulation/log/
+
 # Editors
 .vscode/
 .idea/
