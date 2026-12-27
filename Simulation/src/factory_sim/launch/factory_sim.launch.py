@@ -11,12 +11,24 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     use_sim_time = LaunchConfiguration('use_sim_time')
+    time_acceleration = LaunchConfiguration('time_acceleration')
 
     return LaunchDescription([
         DeclareLaunchArgument(
             'use_sim_time',
-            default_value='false',
-            description='Zeit von /clock statt der echten Uhr lesen (sobald ein Sim-Clock-Node läuft)',
+            default_value='true',
+            description='Zeit von /clock statt der echten Uhr lesen (publiziert von sim_clock_publisher)',
+        ),
+        DeclareLaunchArgument(
+            'time_acceleration',
+            default_value='60.0',
+            description='Wie viele simulierte Sekunden pro Realsekunde vergehen (sim_clock_publisher)',
+        ),
+        Node(
+            package='factory_sim',
+            executable='sim_clock_publisher',
+            name='sim_clock_publisher',
+            parameters=[{'time_acceleration': time_acceleration}],
         ),
         Node(
             package='factory_sim',

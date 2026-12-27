@@ -1,7 +1,7 @@
 -- Erlaubt wiederholtes Ausführen per psql -f (löscht alte Tabellen samt Abhängigkeiten)
 DROP TABLE IF EXISTS
     t_inventory_transaction, t_process_execution, t_batch, t_component_variant,
-    t_transaction_reason, t_warehouse, t_process, t_purchase, t_color, t_component
+    t_transaction_reason, t_warehouse, t_process, t_purchase, t_sale, t_color, t_component
     CASCADE;
 
 -- ===== Ebene 1: keine Fremdschlüssel =====
@@ -23,6 +23,14 @@ CREATE TABLE t_purchase(
     Supplier VARCHAR(75) NOT NULL
 );
 
+-- Erlöse aus Verkäufen ab Output-Lager -- kein Kunde/Auftrag (siehe Meilenstein 1), daher
+-- kein Gegenstück zu Supplier.
+CREATE TABLE t_sale(
+    SaleID SERIAL PRIMARY KEY,
+    Date TIMESTAMPTZ NOT NULL,
+    Price NUMERIC(10,2) NOT NULL CHECK (Price >= 0)
+);
+
 CREATE TABLE t_process(
     ProcessID SERIAL PRIMARY KEY,
     Name VARCHAR(50) NOT NULL UNIQUE,
@@ -32,7 +40,8 @@ CREATE TABLE t_process(
 
 CREATE TABLE t_warehouse(
     WarehouseID SERIAL PRIMARY KEY,
-    Name VARCHAR(50) NOT NULL UNIQUE
+    Name VARCHAR(50) NOT NULL UNIQUE,
+    Capacity_g INT CHECK (Capacity_g IS NULL OR Capacity_g > 0)  -- NULL = unbegrenzt
 );
 
 CREATE TABLE t_transaction_reason(

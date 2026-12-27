@@ -50,6 +50,12 @@ ros:
     podman-compose up -d ros2
     podman exec -it factorymustgrow-ros2 bash
 
+# Trading-GUI Einkauf/Verkauf starten (xhost +local:docker einmalig auf dem Host nötig)
+gui-einkauf:
+    podman-compose up -d ros2
+    podman exec -it factorymustgrow-ros2 bash -c \
+      "colcon build && source install/setup.bash && ros2 run factory_hmi trading_gui"
+
 # Laufende Container anzeigen
 status:
     podman ps --format "table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}"

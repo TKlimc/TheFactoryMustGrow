@@ -23,6 +23,7 @@ services:
       - DISPLAY=${DISPLAY}
     volumes:
       - ./Simulation:/workspace
+      - ./ERP:/workspace/ERP
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
     stdin_open: true
     tty: true

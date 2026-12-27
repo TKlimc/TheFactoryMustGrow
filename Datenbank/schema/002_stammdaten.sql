@@ -13,6 +13,9 @@ FROM t_component c CROSS JOIN t_color col;   -- jede Farbe für jedes Bauteil
 INSERT INTO t_warehouse (Name) VALUES
     ('Input-Lager'), ('Trocknungslager'), ('Output-Lager');
 
+-- Platzhalterwert, über SQL später frei anpassbar (kein Kundenkonzept, reiner Lagerparameter)
+UPDATE t_warehouse SET Capacity_g = 50000 WHERE Name = 'Input-Lager';
+
 INSERT INTO t_process (Name, Sequence_number, Description) VALUES
     ('Waschen',    1, 'Charge aus dem Input-Lager waschen'),
     ('Trocknen',   2, 'Gewaschene Charge im Trocknungslager trocknen'),

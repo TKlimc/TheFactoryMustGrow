@@ -9,6 +9,7 @@
 
   <depend>rclpy</depend>
   <depend>factory_sim_msgs</depend>
+  <depend>rosgraph_msgs</depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 

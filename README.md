@@ -10,6 +10,7 @@ Der vollständige Plan (Architektur, Protokoll-Entscheidungen, Geschäfts-Roadma
 |---|---|---|
 | [`Datenbank/`](Datenbank/README.md) | Historie, Schema, Aufträge, Kostensätze | SQL / PostgreSQL |
 | [`Simulation/`](Simulation/README.md) | Digitaler Zwilling, virtuelles Lego-Teil, Prozesszeiten | ROS2 |
+| [`ERP/`](ERP/README.md) | Bedienoberflächen für Geschäftsentscheidungen (Einkauf/Verkauf, ...) | ROS2 (rclpy) + Tkinter |
 | [`Steuerung/`](Steuerung/README.md) | SPS-Logik (Stations-FSMs, Ampel) | OpenPLC, IEC 61131-3 |
 | [`Feldbus/`](Feldbus/README.md) | Stationskopplung zwischen SPSen | S7comm (Alt.: EtherCAT) |
 | [`Werksebene/`](Werksebene/README.md) | Verteilschicht Linie↔SCADA/MES | MQTT, Sparkplug B |

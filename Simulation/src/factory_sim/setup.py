@@ -29,6 +29,7 @@ setup(
         'console_scripts': [
             'process_execution_server = factory_sim.process_execution_server:main',
             'price_service = factory_sim.price_service:main',
+            'sim_clock_publisher = factory_sim.sim_clock_publisher:main',
         ],
     },
 )
