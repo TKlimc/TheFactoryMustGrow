@@ -75,7 +75,17 @@ class ProcessExecutionServer(Node):
     def _execute_callback(self, goal_handle):
         process_name = goal_handle.request.process_name
         batch_id = goal_handle.request.batch_id
-        duration_s = self._durations_s[process_name]
+
+        # An die Node-Clock gebunden: respektiert use_sim_time/Tempo von /clock
+        self.get_clock().sleep_for(Duration(seconds=simulation_core.pre_execution_delay_s()))
+
+        # Trocknen ohne Wärme: Dauer hängt von der (sich über die Zeit ändernden) simulierten
+        # Jahreszeit ab -- ein einmalig beim Start gelesener Parameterwert würde das nicht abbilden.
+        if process_name == 'Trocknen' and not simulation_core.DEFAULT_TROCKNEN_MIT_WAERME:
+            now_epoch_s = self.get_clock().now().nanoseconds / 1e9
+            duration_s = simulation_core.trocknen_ohne_waerme_duration_s(now_epoch_s)
+        else:
+            duration_s = self._durations_s[process_name]
 
         # Vorab entscheiden, ob dieser Durchlauf verzögert wird (dauert länger, wird aber fertig)
         delayed = simulation_core.rolls_delay(self._delay_p[process_name])

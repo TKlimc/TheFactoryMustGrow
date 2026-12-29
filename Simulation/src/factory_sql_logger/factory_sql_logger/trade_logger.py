@@ -3,8 +3,10 @@ import select
 
 import psycopg2
 import rclpy
+from rclpy.duration import Duration
 from rclpy.node import Node
 
+from factory_sim import simulation_core
 from factory_sim_msgs.srv import GetCurrentPrice
 
 # Ein Statement, atomar: Einkauf + Batch + Lagerzugang in einem Rutsch.
@@ -69,19 +71,23 @@ class TradeLogger(Node):
 
         self._price_client = self.create_client(GetCurrentPrice, 'get_current_price')
 
+        # Bestellte, aber noch nicht gelieferte Einkäufe -- siehe _handle_einkauf/_poll_pending_purchases.
+        # Liste von dicts: {'fire_at': rclpy.time.Time, 'weight_g': int, 'supplier': str, 'total_price': float}
+        self._pending_purchases = []
+
         self._poll_timer = self.create_timer(0.5, self._poll_notifies)
         self.get_logger().info("Bereit. Höre auf NOTIFY 'einkauf'/'verkauf' in Postgres.")
 
     def _poll_notifies(self):
-        if select.select([self._conn], [], [], 0) == ([], [], []):
-            return
-        self._conn.poll()
-        while self._conn.notifies:
-            notify = self._conn.notifies.pop(0)
-            if notify.channel == 'einkauf':
-                self._handle_einkauf(notify.payload)
-            elif notify.channel == 'verkauf':
-                self._handle_verkauf(notify.payload)
+        if select.select([self._conn], [], [], 0) != ([], [], []):
+            self._conn.poll()
+            while self._conn.notifies:
+                notify = self._conn.notifies.pop(0)
+                if notify.channel == 'einkauf':
+                    self._handle_einkauf(notify.payload)
+                elif notify.channel == 'verkauf':
+                    self._handle_verkauf(notify.payload)
+        self._poll_pending_purchases()
 
     # ===== Einkauf =====
 
@@ -100,22 +106,49 @@ class TradeLogger(Node):
 
         request = GetCurrentPrice.Request(kind='kauf')
         future = self._price_client.call_async(request)
-        future.add_done_callback(lambda f: self._write_purchase(f, weight_g, supplier))
+        future.add_done_callback(lambda f: self._schedule_purchase(f, weight_g, supplier))
 
-    def _write_purchase(self, price_future, weight_g: int, supplier: str):
+    def _schedule_purchase(self, price_future, weight_g: int, supplier: str):
+        # Preis wird bei Bestellung fixiert -- nur die Buchung (und damit die BatchID-Entstehung)
+        # verzögert sich um die Lieferzeit. Kein sleep_for hier: >1 Woche Sim-Zeit würde den
+        # einzigen Node-Thread blockweise lahmlegen, daher nicht-blockierend über Pending-Liste.
         price_per_kg = price_future.result().price
         total_price = round(price_per_kg * weight_g / 1000.0, 2)
+        fire_at = self.get_clock().now() + Duration(seconds=simulation_core.purchase_delivery_delay_s())
 
+        self._pending_purchases.append({
+            'fire_at': fire_at,
+            'weight_g': weight_g,
+            'supplier': supplier,
+            'total_price': total_price,
+        })
+        self.get_logger().info(
+            f'Einkauf bestellt: {weight_g}g von "{supplier}" für {total_price:.2f} EUR, '
+            f'Lieferung erwartet.'
+        )
+
+    def _poll_pending_purchases(self):
+        now = self.get_clock().now()
+        still_pending = []
+        for pending in self._pending_purchases:
+            if pending['fire_at'] <= now:
+                self._write_purchase(pending)
+            else:
+                still_pending.append(pending)
+        self._pending_purchases = still_pending
+
+    def _write_purchase(self, pending: dict):
         with self._conn.cursor() as cur:
             cur.execute(_INSERT_PURCHASE_SQL, {
-                'price': total_price,
-                'supplier': supplier,
-                'weight_g': weight_g,
+                'price': pending['total_price'],
+                'supplier': pending['supplier'],
+                'weight_g': pending['weight_g'],
             })
             batch_id = cur.fetchone()[0]
 
         self.get_logger().info(
-            f'Einkauf gebucht: Batch {batch_id}, {weight_g}g von "{supplier}" für {total_price:.2f} EUR'
+            f'Einkauf gebucht: Batch {batch_id}, {pending["weight_g"]}g von "{pending["supplier"]}" '
+            f'für {pending["total_price"]:.2f} EUR'
         )
 
     # ===== Verkauf =====
