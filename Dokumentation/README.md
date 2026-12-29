@@ -5,6 +5,7 @@ Zusammenfassung, Diagramme und die Entwicklung der Fabrik über die Zeit.
 ## Inhalt
 
 - [`Glossar.md`](Glossar.md) — Fachbegriffe (ISA-95, Sparkplug B, Unified Namespace, S7comm, ...)
+- [`Kostenartenplan.md`](Kostenartenplan.md) — Sammlung möglicher Kostenarten für die spätere Simulation (projektweit gültig)
 - `Entscheidungsprotokoll/` — ADRs: warum wurde X statt Y gewählt (projektweit gültig)
 - `Meilenstein_*/` — pro Geschäfts-Meilenstein: Prozessflussdiagramm, Floorplan, Netzwerktopologie, Zustandsdiagramme, Kostensätze-Snapshot (Stand zu diesem Zeitpunkt)
 

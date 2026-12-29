@@ -89,7 +89,8 @@ CREATE TABLE t_inventory_transaction(
     BatchID INT NOT NULL REFERENCES t_batch(BatchID),
     Transaction_reasonID INT NOT NULL REFERENCES t_transaction_reason(Transaction_reasonID),
     Component_variantID INT REFERENCES t_component_variant(Component_variantID),  -- leer = unsortiert
-    Process_executionID INT REFERENCES t_process_execution(Process_executionID),  -- leer = z. B. Einkauf
+    Process_executionID INT REFERENCES t_process_execution(Process_executionID),  -- leer = z. B. Einkauf/Verkauf
+    SaleID INT REFERENCES t_sale(SaleID),  -- leer = alles außer Verkauf; ein Verkauf kann mehrere Zeilen haben (FIFO über mehrere Chargen)
     Weight_change_g INT,   -- unsortiert: Gewicht
     Quantity_change INT,   -- sortiert: Stückzahl
     Date TIMESTAMPTZ NOT NULL,

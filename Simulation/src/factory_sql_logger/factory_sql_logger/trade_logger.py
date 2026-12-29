@@ -45,8 +45,8 @@ RETURNING SaleID;
 
 _INSERT_SALE_TRANSACTION_SQL = """
 INSERT INTO t_inventory_transaction
-    (WarehouseID, BatchID, Transaction_reasonID, Component_variantID, Quantity_change, Date)
-SELECT w.WarehouseID, %(batch_id)s, r.Transaction_reasonID, %(component_variant_id)s, %(quantity_change)s, now()
+    (WarehouseID, BatchID, Transaction_reasonID, Component_variantID, SaleID, Quantity_change, Date)
+SELECT w.WarehouseID, %(batch_id)s, r.Transaction_reasonID, %(component_variant_id)s, %(sale_id)s, %(quantity_change)s, now()
 FROM t_warehouse w, t_transaction_reason r
 WHERE w.Name = 'Output-Lager' AND r.Name = 'sale';
 """
@@ -174,6 +174,7 @@ class TradeLogger(Node):
                     cur.execute(_INSERT_SALE_TRANSACTION_SQL, {
                         'batch_id': batch_id,
                         'component_variant_id': component_variant_id,
+                        'sale_id': sale_id,
                         'quantity_change': -take,
                     })
                 cur.execute('COMMIT;')

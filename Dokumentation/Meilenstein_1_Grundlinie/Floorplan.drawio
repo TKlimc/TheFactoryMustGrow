@@ -1,0 +1,52 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="OwHSVzwF0S73Mw9YLnci">
+    <mxGraphModel dx="850" dy="541" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="560" width="700" x="90" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Büro" vertex="1">
+          <mxGeometry height="210" width="240" x="90" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="350" width="240" x="90" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;fillColor=none;" value="Warenausgang" vertex="1">
+          <mxGeometry height="175" width="110" x="90" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;fillColor=none;" value="Materiallager" vertex="1">
+          <mxGeometry height="60" width="410" x="330" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;fillColor=none;" value="Produktionsbereich" vertex="1">
+          <mxGeometry height="280" width="410" x="330" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;fillColor=none;" value="Materiallager" vertex="1">
+          <mxGeometry height="60" width="410" x="330" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="WC" vertex="1">
+          <mxGeometry height="90" width="120" x="210" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="door-bueroWc" parent="1" style="shape=mxgraph.floorplan.doorRight;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="30" x="255" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="door-bueroHalle" parent="1" style="shape=mxgraph.floorplan.doorRight;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="30" x="135" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="Zd9D2YZP0bZxfqYOuifo-3" parent="1" style="shape=mxgraph.floorplan.doorRight;html=1;direction=north;" value="" vertex="1">
+          <mxGeometry height="30" width="10" x="320" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;fillColor=none;" value="Eingangslager" vertex="1">
+          <mxGeometry height="280" width="90" x="240" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="y6_EsMAqO-N0sXGaEnEy-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;fillColor=none;" value="Wareneingang" vertex="1">
+          <mxGeometry height="175" width="110" x="90" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="rolltor-wareneingang" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cccccc;strokeColor=#000000;strokeWidth=2;fontSize=9;verticalAlign=bottom;" value="Rolltor" vertex="1">
+          <mxGeometry height="100" width="10" x="85" y="257.5" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

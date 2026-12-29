@@ -18,6 +18,7 @@
           just       # Befehlsläufer, Rezepte siehe ./justfile
           postgresql # nur Client-Tools (psql) zum lokalen Pruefen der Datenbank
           python3    # fuer `python3 -m venv .venv`, Pakete selbst kommen per pip/venv
+          xhost      # fuer `xhost +local:docker` (RQT/Tkinter-GUIs aus dem Container, auch unter XWayland)
         ];
 
         shellHook = ''
