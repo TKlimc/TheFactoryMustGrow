@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'trade_logger = factory_sql_logger.trade_logger:main',
+            'process_logger = factory_sql_logger.process_logger:main',
         ],
     },
 )

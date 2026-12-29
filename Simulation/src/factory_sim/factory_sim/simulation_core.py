@@ -153,3 +153,16 @@ def purchase_delivery_delay_s() -> float:
     """Normalverteilte Lieferzeit (Tage -> Sekunden), nach unten geclampt."""
     days = random.gauss(DEFAULT_PURCHASE_DELIVERY_MEAN_DAYS, DEFAULT_PURCHASE_DELIVERY_STD_DAYS)
     return max(days, DEFAULT_PURCHASE_DELIVERY_MIN_DAYS) * 86400.0
+
+
+# ===== Materialverlust pro Prozess =====
+# Anteil des Gewichts, der bei einem Prozess verloren geht (Schmutz beim Waschen,
+# Wasser beim Trocknen) -- Werte passend zu Datenbank/testdaten/001_testlauf.sql hergeleitet.
+
+DEFAULT_LOSS_FRACTION = {
+    'Waschen': 0.01,     # 50g von 5000g in den Testdaten
+    'Trocknen': 0.0505,  # 250g von 4950g in den Testdaten (Wasserverlust)
+}
+
+# Für die Gewicht -> Stückzahl-Umrechnung bei Sortieren (2x4 Stein, siehe Testdaten)
+DEFAULT_WEIGHT_PER_PIECE_G = 2.5

@@ -9,16 +9,21 @@ from rclpy.node import Node
 from factory_sim import simulation_core
 from factory_sim_msgs.srv import GetCurrentPrice
 
-# Ein Statement, atomar: Einkauf + Batch + Lagerzugang in einem Rutsch.
+# Zweiphasig: PurchaseID entsteht sofort bei Bestellung (dokumentiert "gekauft, Preis fix,
+# noch nicht da"), t_batch + Lagerzugang erst bei tatsächlicher Lieferung (siehe
+# _schedule_purchase/_write_purchase). "Bestellt, aber nicht angekommen" ergibt sich daraus
+# von selbst: t_purchase ohne zugehörigen t_batch-Eintrag.
+_INSERT_PURCHASE_ONLY_SQL = """
+INSERT INTO t_purchase (Date, Price, Supplier)
+VALUES (now(), %(price)s, %(supplier)s)
+RETURNING PurchaseID;
+"""
+
 # BatchID entsteht erst hier beim echten INSERT (SERIAL) -- siehe Entscheidungsprotokoll.
-_INSERT_PURCHASE_SQL = """
-WITH new_purchase AS (
-    INSERT INTO t_purchase (Date, Price, Supplier)
-    VALUES (now(), %(price)s, %(supplier)s)
-    RETURNING PurchaseID
-), new_batch AS (
+_INSERT_BATCH_SQL = """
+WITH new_batch AS (
     INSERT INTO t_batch (PurchaseID, Weight_g)
-    SELECT PurchaseID, %(weight_g)s FROM new_purchase
+    VALUES (%(purchase_id)s, %(weight_g)s)
     RETURNING BatchID
 )
 INSERT INTO t_inventory_transaction (WarehouseID, BatchID, Transaction_reasonID, Weight_change_g, Date)
@@ -29,8 +34,11 @@ RETURNING BatchID;
 """
 
 # Verkauf: Stückzahl (kein Gewicht) ab Output-Lager, kein Kunde/Auftrag (siehe Meilenstein 1).
-# Mehrere Chargen/Varianten können nötig sein, um die Menge zu decken -- daher kein einzelnes
-# atomares Statement wie beim Einkauf, sondern eine explizite Transaktion über mehrere Inserts.
+# Ebenfalls zweiphasig: t_sale entsteht sofort (Verkauf fix, Preis fix), die eigentliche
+# Lagerabbuchung erst nach der Versand-Vorbereitungszeit (siehe _handle_verkauf/_fulfill_sale).
+# Risiko bewusst nicht gelöst: der Bestand wird erst bei Fälligkeit geprüft, nicht bei
+# Bestellung reserviert -- könnte sich durch andere Verkäufe in der Zwischenzeit ändern.
+# Für Meilenstein 1 mit einer Person als Bediener vernachlässigbar.
 _SELECT_OUTPUT_STOCK_SQL = """
 SELECT v.BatchID, v.Component_variantID, v.Quantity
 FROM v_inventory v
@@ -72,8 +80,12 @@ class TradeLogger(Node):
         self._price_client = self.create_client(GetCurrentPrice, 'get_current_price')
 
         # Bestellte, aber noch nicht gelieferte Einkäufe -- siehe _handle_einkauf/_poll_pending_purchases.
-        # Liste von dicts: {'fire_at': rclpy.time.Time, 'weight_g': int, 'supplier': str, 'total_price': float}
+        # Liste von dicts: {'fire_at': rclpy.time.Time, 'purchase_id': int, 'weight_g': int}
         self._pending_purchases = []
+
+        # Verkaufte, aber noch nicht versandte Posten -- siehe _handle_verkauf/_poll_pending_sales.
+        # Liste von dicts: {'fire_at': rclpy.time.Time, 'sale_id': int, 'quantity': int}
+        self._pending_sales = []
 
         self._poll_timer = self.create_timer(0.5, self._poll_notifies)
         self.get_logger().info("Bereit. Höre auf NOTIFY 'einkauf'/'verkauf' in Postgres.")
@@ -88,6 +100,7 @@ class TradeLogger(Node):
                 elif notify.channel == 'verkauf':
                     self._handle_verkauf(notify.payload)
         self._poll_pending_purchases()
+        self._poll_pending_sales()
 
     # ===== Einkauf =====
 
@@ -109,22 +122,26 @@ class TradeLogger(Node):
         future.add_done_callback(lambda f: self._schedule_purchase(f, weight_g, supplier))
 
     def _schedule_purchase(self, price_future, weight_g: int, supplier: str):
-        # Preis wird bei Bestellung fixiert -- nur die Buchung (und damit die BatchID-Entstehung)
-        # verzögert sich um die Lieferzeit. Kein sleep_for hier: >1 Woche Sim-Zeit würde den
-        # einzigen Node-Thread blockweise lahmlegen, daher nicht-blockierend über Pending-Liste.
+        # Preis wird bei Bestellung fixiert, t_purchase entsteht sofort (dokumentiert "gekauft,
+        # noch nicht da"). Nur die Batch-Entstehung (= Lieferung) verzögert sich um die
+        # Lieferzeit. Kein sleep_for hier: >1 Woche Sim-Zeit würde den einzigen Node-Thread
+        # blockweise lahmlegen, daher nicht-blockierend über Pending-Liste.
         price_per_kg = price_future.result().price
         total_price = round(price_per_kg * weight_g / 1000.0, 2)
-        fire_at = self.get_clock().now() + Duration(seconds=simulation_core.purchase_delivery_delay_s())
 
+        with self._conn.cursor() as cur:
+            cur.execute(_INSERT_PURCHASE_ONLY_SQL, {'price': total_price, 'supplier': supplier})
+            purchase_id = cur.fetchone()[0]
+
+        fire_at = self.get_clock().now() + Duration(seconds=simulation_core.purchase_delivery_delay_s())
         self._pending_purchases.append({
             'fire_at': fire_at,
+            'purchase_id': purchase_id,
             'weight_g': weight_g,
-            'supplier': supplier,
-            'total_price': total_price,
         })
         self.get_logger().info(
-            f'Einkauf bestellt: {weight_g}g von "{supplier}" für {total_price:.2f} EUR, '
-            f'Lieferung erwartet.'
+            f'Einkauf bestellt: Purchase {purchase_id}, {weight_g}g von "{supplier}" '
+            f'für {total_price:.2f} EUR, Lieferung erwartet.'
         )
 
     def _poll_pending_purchases(self):
@@ -139,16 +156,15 @@ class TradeLogger(Node):
 
     def _write_purchase(self, pending: dict):
         with self._conn.cursor() as cur:
-            cur.execute(_INSERT_PURCHASE_SQL, {
-                'price': pending['total_price'],
-                'supplier': pending['supplier'],
+            cur.execute(_INSERT_BATCH_SQL, {
+                'purchase_id': pending['purchase_id'],
                 'weight_g': pending['weight_g'],
             })
             batch_id = cur.fetchone()[0]
 
         self.get_logger().info(
-            f'Einkauf gebucht: Batch {batch_id}, {pending["weight_g"]}g von "{pending["supplier"]}" '
-            f'für {pending["total_price"]:.2f} EUR'
+            f'Einkauf geliefert: Batch {batch_id} (Purchase {pending["purchase_id"]}), '
+            f'{pending["weight_g"]}g eingelagert'
         )
 
     # ===== Verkauf =====
@@ -169,12 +185,44 @@ class TradeLogger(Node):
 
         request = GetCurrentPrice.Request(kind='verkauf')
         future = self._price_client.call_async(request)
-        future.add_done_callback(lambda f: self._write_sale(f, quantity))
+        future.add_done_callback(lambda f: self._schedule_sale(f, quantity))
 
-    def _write_sale(self, price_future, quantity: int):
+    def _schedule_sale(self, price_future, quantity: int):
         # 'verkauf'-Preis ist EUR/Stück (Output-Lager führt sortierte Ware in Quantity_change),
-        # anders als 'kauf' = EUR/kg Rohware.
+        # anders als 'kauf' = EUR/kg Rohware. Preis wird bei Verkauf fixiert, t_sale entsteht
+        # sofort (dokumentiert "verkauft, noch nicht raus"). Die Lagerabbuchung verzögert sich
+        # um die Versand-Vorbereitungszeit (siehe _poll_pending_sales/_fulfill_sale).
         price_per_unit = price_future.result().price
+        total_price = round(price_per_unit * quantity, 2)
+
+        with self._conn.cursor() as cur:
+            cur.execute(_INSERT_SALE_SQL, {'price': total_price})
+            sale_id = cur.fetchone()[0]
+
+        fire_at = self.get_clock().now() + Duration(seconds=simulation_core.DEFAULT_DURATIONS_S['Versand'])
+        self._pending_sales.append({
+            'fire_at': fire_at,
+            'sale_id': sale_id,
+            'quantity': quantity,
+        })
+        self.get_logger().info(
+            f'Verkauf fixiert: Sale {sale_id}, {quantity} Stück für {total_price:.2f} EUR, '
+            f'Versand wird vorbereitet.'
+        )
+
+    def _poll_pending_sales(self):
+        now = self.get_clock().now()
+        still_pending = []
+        for pending in self._pending_sales:
+            if pending['fire_at'] <= now:
+                self._fulfill_sale(pending)
+            else:
+                still_pending.append(pending)
+        self._pending_sales = still_pending
+
+    def _fulfill_sale(self, pending: dict):
+        sale_id = pending['sale_id']
+        quantity = pending['quantity']
 
         with self._conn.cursor() as cur:
             cur.execute(_SELECT_OUTPUT_STOCK_SQL)
@@ -191,18 +239,14 @@ class TradeLogger(Node):
 
         if remaining > 0:
             self.get_logger().error(
-                f'Verkauf abgebrochen: {quantity} Stück angefragt, nur '
+                f'Versand (Sale {sale_id}) abgebrochen: {quantity} Stück angefragt, nur '
                 f'{quantity - remaining} im Output-Lager verfügbar.'
             )
             return
 
-        total_price = round(price_per_unit * quantity, 2)
-
         with self._conn.cursor() as cur:
             cur.execute('BEGIN;')
             try:
-                cur.execute(_INSERT_SALE_SQL, {'price': total_price})
-                sale_id = cur.fetchone()[0]
                 for batch_id, component_variant_id, take in withdrawals:
                     cur.execute(_INSERT_SALE_TRANSACTION_SQL, {
                         'batch_id': batch_id,
@@ -215,9 +259,7 @@ class TradeLogger(Node):
                 cur.execute('ROLLBACK;')
                 raise
 
-        self.get_logger().info(
-            f'Verkauf gebucht: Sale {sale_id}, {quantity} Stück für {total_price:.2f} EUR'
-        )
+        self.get_logger().info(f'Versand (Sale {sale_id}) gebucht: {quantity} Stück')
 
 
 def main(args=None):
